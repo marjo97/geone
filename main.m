@@ -30,7 +30,7 @@ clc;
 % 6: SSRF model
 MODEL = 1; % Default model setting
 
-% Load data from .mat files
+% Load data from .mat files (derived from Gaussian anamorphosis transformation)
 base_path = 'NormalizedData2';
 data = load(fullfile(base_path, 'DED_GAL.mat'));
 LUT = load(fullfile(base_path, 'LUTable.mat')).LUTAL;
