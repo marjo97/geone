@@ -2,6 +2,8 @@
 ## Overview
 This Octave script is designed to perform various geostatistical analyses and kriging interpolation, making use of the open-source capabilities of Octave (version `8.3.0`). It includes functionality for data visualization, spatial analysis, variogram modeling, parameter estimation via the maximum likelihood method, cross-validation, and error analysis.
 
+A key feature of this script is the implementation of Gaussian Anamorphosis (GA), which transforms the dataset into a Gaussian distribution to enhance the reliability of variogram modeling and kriging predictions.
+
 The script provides flexibility through adjustable parameters, allowing users to tailor the code to their specific geostatistical problems.
 
 ### **Authors**
@@ -21,10 +23,14 @@ The script provides flexibility through adjustable parameters, allowing users to
 1. **Data Loading and Preprocessing**: Loads data from .mat files and organizes it for geostatistical analysis.
 2. **Data Visualization**: Includes scatter plots, histograms, and normal probability plots to visualize spatial distributions and statistical properties of the data.
 3. **Statistical Analysis**: Computes basic statistics like mean, median, standard deviation, skewness, kurtosis, and empirical cumulative distribution function (CDF) comparisons.
-4. **Variogram Modeling**: Performs variogram fitting using various models (e.g., exponential, SSRF) and includes a nugget effect.
-5. **Maximum Likelihood Parameter Estimation**: Implements parameter estimation for variogram models using the Maximum Likelihood method.
-6. **Cross-validation and Error Analysis**: Performs cross-validation, computes errors such as Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE), and identifies outliers.
-7. **Kriging Interpolation**: Uses ordinary kriging to predict values at unsampled locations and visualizes the results, including uncertainty measures.
+4. **Gaussian Anamorphosis (GA) for Data Transformation**:
+- Transforms non-Gaussian data into a Gaussian distribution using Kernel Density Cumulative Estimation (KDCE).
+- Improves variogram modeling by stabilizing variance and reducing skewness in the dataset.
+- Constructs a lookup table (LUT) for forward and inverse transformations, ensuring accurate predictions.
+5. **Variogram Modeling**: Performs variogram fitting using various models (e.g., exponential, SSRF) and includes a nugget effect.
+6. **Maximum Likelihood Parameter Estimation**: Implements parameter estimation for variogram models using the Maximum Likelihood method.
+7. **Cross-validation and Error Analysis**: Performs cross-validation, computes errors such as Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE), and identifies outliers.
+8. **Kriging Interpolation**: Uses ordinary kriging to predict values at unsampled locations and visualizes the results, including uncertainty measures.
 
 ### **Usage Instructions**
 
@@ -34,7 +40,11 @@ The script provides flexibility through adjustable parameters, allowing users to
 - Distance Model: Minkowski distance (`dist_model = 'minkowski'`)
 - Step Size: Can be adjusted in the meshgrid setup (`step_size = 0.1`)
 
-2. **Loading Data:** Make sure your `.mat` files are in the correct path specified in the script (`base_path = 'NormalizedData2'`).
+2. **Applying Gaussian Anamorphosis**
+- The script normalizes variables using Kernel Density Estimation (GA_KDCE function).
+- A Lookup Table (LUT) is created for later use in kriging predictions.
+
+2. **Loading Data:** Make sure your `.mat` files are in the correct path specified in the script (`base_path = 'NormalizedData2'`). This data set derived from Gaussian anamorphosis transformation.
 
 3. **Running the Script**: Run the script directly in Octave. The workspace will be cleared at the start (`clear all; close all; clc;`), and various sections will execute in sequence.
 
