@@ -76,3 +76,21 @@ The following custom functions **must be available in your OCTAVE path**:
 - `EmpeirvarD`
 
 ---
+
+To run this project, ensure the following are installed in your MATLAB environment:
+
+### MATLAB Toolboxes
+
+- **Statistics and Machine Learning Toolbox**
+  - Used for spatial distance calculations and nearest neighbor searches (e.g., `pdist2`, `knnsearch`).
+- **Optimization Toolbox**
+  - Used for parameter fitting (e.g., `fmincon`, `fminunc`).
+
+### External Dependency
+
+- **[Manopt Toolbox](https://www.manopt.org)**
+  - Required for spherical manifold operations using the `spherefactory` function.
+  - Install by cloning the repo or downloading manually:
+    ```bash
+    git clone https://www.manopt.org
+    ```
