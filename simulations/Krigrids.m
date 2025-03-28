@@ -1,79 +1,81 @@
-% This program displays Kriging maps like those made by the OrdKrig function.
+function Apo = Krigrids(Xk, Yk, VAL, SF)
+%KRIGRIDS - Display Kriging prediction maps and optionally error maps.
 %
-% [Apo]=Krigrids( Xk, Yk, EKT, SF );
-% INPUT: 
-% Xk, Yk: The coordinates for the grid points
-% VAL: The estimated values at the prediction points (fluctuation or random
-%   field value)
-% SF: The kriging standard deviation at the prediction points (not
-%   required)
+% This function visualizes the results of a kriging prediction, including
+% the estimated values and, if provided, the kriging standard deviations.
+% It also calculates the total volume represented by the kriged estimates.
+%
+% SYNTAX:
+%   Apo = Krigrids(Xk, Yk, VAL)
+%   Apo = Krigrids(Xk, Yk, VAL, SF)
+%
+% INPUTS:
+%   Xk   - Grid coordinates in the X (East-West) direction (matrix)
+%   Yk   - Grid coordinates in the Y (North-South) direction (matrix)
+%   VAL  - Matrix of estimated kriging values at each grid point
+%   SF   - (Optional) Kriging standard deviation matrix at each grid point
 %
 % OUTPUT:
-% Apo: The volume of the deposit in the same units as Xk and Yk
+%   Apo  - Estimated total volume under the kriging surface
+%          (in same units as Xk and Yk)
 %
-% NOTE: The program keeps nan prediction values (not enough neighbors for
-%   prediction)
+% NOTES:
+% - The function supports NaN values in VAL and does not interpolate them.
+% - Surface plots are 2D shaded using `view(2)`.
+% - The kriging error (SF) is only plotted if provided.
 %
-%
-% Created by Andy Pavlides, November 2016 for the Geostatistics Course of
-% University of Liege
+% Created by Andy Pavlides (2016), University of Liège
+% Updated with documentation and comments
 
+%% --------- Plot Kriging Predictions ---------
+fig = figure;
+axes1 = axes('Parent', fig, 'DataAspectRatio', [1 1 1], 'fontsize', 14);
 
-function Apo = Krigrids( Xk, Yk, VAL, SF )
+% Set plot limits with buffer
+xlim(axes1, [min(Xk(:)) - 0.3, max(Xk(:)) + 0.3]);
+ylim(axes1, [min(Yk(:)) - 0.2, max(Yk(:)) + 0.2]);
 
-%% Figure of Predictions
+% Plot kriging values
+grid(axes1, 'on');
+hold(axes1, 'on');
+surf(Xk, Yk, VAL, 'EdgeColor', 'none');
+shading flat;
+colorbar;
+colormap('jet');
+xlabel('West-East');
+ylabel('South-North');
+title('Kriging Prediction');
+view(2); % 2D top-down view
+hold off;
 
-fig=figure;
+%% --------- Plot Kriging Standard Deviation (Error) ---------
+if nargin > 3 && ~isempty(SF)
+    fig = figure;
+    axes1 = axes('Parent', fig, 'DataAspectRatio', [1 1 1], 'fontsize', 14);
 
-axes1 = axes('Parent',fig,'DataAspectRatio',[1 1 1],'fontsize',14);
- xlim(axes1,[min(Xk)-0.3 max(Xk)+0.3]);
- ylim(axes1,[min(Yk)-0.2 max(Yk)+0.2]);
-grid(axes1,'on');
-hold(axes1,'all');
-surf(Xk,Yk,VAL)
-shading flat
-colorbar
-colormap('jet')
-xlabel('West-East')
-ylabel('South-North')
-hold on
-hold off
-view(2)
+    xlim(axes1, [min(Xk(:)) - 0.3, max(Xk(:)) + 0.3]);
+    ylim(axes1, [min(Yk(:)) - 0.2, max(Yk(:)) + 0.2]);
 
-%% Figure of Kriging error
-
-if nargin>3
-fig=figure;
-
-axes1 = axes('Parent',fig,'DataAspectRatio',[1 1 1],'fontsize',14);
- xlim(axes1,[min(Xk)-0.3 max(Xk)+0.3]);
- ylim(axes1,[min(Yk)-0.2 max(Yk)+0.2]);
-grid(axes1,'on');
-hold(axes1,'all');
-surf(Xk,Yk,SF)
-shading flat
-colorbar
-colormap('bone')
-xlabel('West-East')
-ylabel('South-North')
-title('Kriging error standard deviation')
-hold on
-hold off
-view(2)
+    grid(axes1, 'on');
+    hold(axes1, 'on');
+    surf(Xk, Yk, SF, 'EdgeColor', 'none');
+    shading flat;
+    colorbar;
+    colormap('bone');
+    xlabel('West-East');
+    ylabel('South-North');
+    title('Kriging Error Standard Deviation');
+    view(2);
+    hold off;
 end
 
-%% Sum of the Prediction
+%% --------- Compute Approximate Total Volume ---------
+% Cell area based on regular grid spacing
+CellX = Xk(2) - Xk(1);
+CellY = Yk(2) - Yk(1);
+ArCell = CellX * CellY;
 
-CellX=Xk(2)-Xk(1); CellY=Yk(2)-Yk(1); 
-ArCell=CellX*CellY;
+% Total volume = area per cell * sum of kriging values (ignoring NaNs)
+Apo = ArCell * nansum(nansum(VAL));
 
-Apo=ArCell*nansum(nansum(VAL));
 end
-
-
-
-
-
-
-
-
