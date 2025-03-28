@@ -1,6 +1,67 @@
-%=======================================================================
-%   VARIOGRAM ANISOTROPY DETECTION & CO-KRIGING ANALYSIS FOR Pb AND Zn
-%======================================================================
+%{
+    ============================================================================
+       VARIOGRAM ANISOTROPY DETECTION & CO-KRIGING ANALYSIS FOR Pb AND Zn
+    ============================================================================
+
+    This script performs a complete geostatistical anisotropy analysis and
+    co-kriging modeling for two variables: Pb and Zn.
+
+    The workflow includes:
+    ---------------------------------------------------------------------------
+    PART 1: VARIOGRAM ANISOTROPY DETECTION
+        - Directional variograms are calculated for multiple angles (0 to π).
+        - Anisotropy is detected by fitting ellipses to directional range values.
+        - Anisotropic parameters (major axis, minor axis, rotation angle) are
+          extracted for each variable (Pb, Zn) and their cross-variogram (Pb-Zn).
+        - Isotropic variogram parameters are also computed for comparison.
+
+    PART 2: CO-KRIGING
+        - Both isotropic and anisotropic variogram parameters are used in
+          ordinary co-kriging (via SOK_CV and SOK_CVAn).
+        - Co-kriging results are returned including predictions and cross-validation
+          metrics such as RMSE and correlation coefficient.
+
+    -------------------------------
+    INPUT:
+    -------------------------------
+    - DEDGA.mat: Contains spatial coordinates and variable values (Pb and Zn).
+    - Parameters:
+        Lags       → Number of lag classes for variogram
+        MDIS       → Maximum variogram cutoff as a % of maximum pairwise distance
+        DIS        → Distance power for Minkowski metric (default = 2)
+        Rs         → Sphere radius (used if manifold distances are implemented)
+        flag       → Toggle for plotting (0 = off, 1 = on)
+
+    -------------------------------
+    OUTPUT:
+    -------------------------------
+    - `Param1A`, `Param2A`, `ParamCVA`: Anisotropic variogram parameters for Pb, Zn, Pb-Zn
+    - `Param1`, `Param2`, `ParamCV`: Isotropic variogram parameters
+    - Saved output file: `VarioParam.mat` with all the above parameters
+    - Rose diagrams (polar plots) of directional variograms with ellipse fit
+    - Anisotropic and isotropic co-kriging results using the fitted parameters
+    - Prediction quality metrics `R_Is` and `R_An`
+
+    ============================================================================
+    Dependencies:
+    ============================================================================
+    - MATLAB Toolboxes:
+        • Statistics and Machine Learning Toolbox (for `pdist2`, `knnsearch`)
+        • Optimization Toolbox (for `fmincon`, `fminunc`)
+    - External Required Package:
+        • [Manopt Toolbox](https://www.manopt.org)
+          Required for manifold operations using `spherefactory.m`
+          Install via:
+              git clone https://www.manopt.org
+    - Custom functions:
+        * var_hce_an.m
+        * var_hce_cr_an.m
+        * ellip.m (parametric ellipse function)
+        * SOK_CV.m
+        * SOK_CVAn.m
+    ============================================================================
+%}
+
 clear
 format shortG
 load('DEDGA.mat');  % Load dataset (coordinates, Pb, Zn values)
