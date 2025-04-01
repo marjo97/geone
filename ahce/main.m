@@ -116,6 +116,7 @@ try
                     beta0, [], [], [], [], LB, UB, [], options);
 catch
     disp('fmincon failed. Trying fminunc instead...');
+    disp('Caution: unconstrained covariance parameters may lead to unrealistic correlation range or sill.');
     Param = fminunc(@(beta) maximum_likelihood(beta, [X, Y, Fluct], MODEL, N), ...
                     beta0, options);
 end
